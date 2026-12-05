@@ -389,7 +389,20 @@ $("#notepad").addEventListener("submit", (e) => {
 /* ---------- dialogs & print ---------- */
 $$("[data-open]").forEach((b) => b.addEventListener("click", () => $("#" + b.dataset.open)?.showModal()));
 $$("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
-$$("[data-print]").forEach((b) => b.addEventListener("click", () => print()));
+function printResumePdf() {
+  const frame = $("#resume iframe");
+  if (frame?.contentWindow) {
+    try {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+      return;
+    } catch {
+      // Fallback if browser blocks printing an embedded PDF directly
+    }
+  }
+  window.open("assets/Alisha_Karma_Resume.pdf", "_blank", "noopener");
+}
+$$("[data-print]").forEach((b) => b.addEventListener("click", printResumePdf));
 
 /* ---------- boot ---------- */
 $$(".item[id]").forEach((el) => {
