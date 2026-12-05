@@ -316,12 +316,13 @@ a { color: inherit; }
 .fake-lines i:nth-child(3n) { width: 70%; }
 .fake-lines i:nth-child(1) { background: var(--ink); width: 45%; }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.btns button, .actions button {
+.btns button, .btns a, .actions button, .actions a {
   border: 2px solid var(--ink); background: var(--lime); padding: 6px 12px; border-radius: 8px;
   font: 700 13px var(--f-type); box-shadow: 3px 3px 0 var(--ink);
+  text-decoration: none; color: var(--ink); display: inline-flex; align-items: center;
 }
-.btns button + button { background: var(--paper); }
-.btns button:active, .actions button:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--ink); }
+.btns button + button, .btns button + a, .actions button + a { background: var(--paper); }
+.btns button:active, .btns a:active, .actions button:active, .actions a:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--ink); }
 
 /* ---------- github projects ---------- */
 .projects { padding: 40px 0 0; }
@@ -571,13 +572,17 @@ a { color: inherit; }
 .post ul { list-style: "✳  "; padding-left: 24px; }
 .resume header { border-bottom: 3px solid var(--ink); padding-bottom: 14px; margin-bottom: 8px; }
 .resume h2 { font: 400 54px/1 var(--f-display); color: var(--tomato); }
-.resume header p { font: 13px var(--f-type); margin-top: 6px; }
+.resume header p { font: 13px var(--f-type); margin-top: 6px; line-height: 1.5; }
+.resume header p a, .resume .job a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .resume h3 { font: 700 13px var(--f-type); text-transform: uppercase; letter-spacing: .2em; margin: 22px 0 8px; color: var(--ink-soft); }
-.job { margin-bottom: 10px; }
+.resume .summary-list { list-style: "– "; padding-left: 16px; font-size: 15px; color: var(--ink-soft); }
+.resume .skills-list { font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); display: grid; gap: 4px; }
+.resume .tech-stack { font: 13px/1.45 var(--f-type); color: var(--ink-soft); margin: 2px 0 4px; }
+.job { margin-bottom: 12px; }
 .job > p { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .job span { font: 13px var(--f-type); color: var(--ink-soft); }
 .job ul { list-style: "– "; padding-left: 16px; font-size: 15px; color: var(--ink-soft); }
-.actions { margin-top: 26px; }
+.actions { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* ---------- small screens: the desk becomes a stack ---------- */
 @media (max-width: 820px) {

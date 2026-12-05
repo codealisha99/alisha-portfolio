@@ -163,7 +163,8 @@
     <div class="fake-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="btns">
       <button type="button" data-open="resume">read it</button>
-      <button type="button" data-print>print / save PDF</button>
+      <button type="button" data-print>print</button>
+      <a href="assets/Alisha_Karma_Resume.pdf" download="Alisha_Karma_Resume.pdf">save PDF</a>
     </div>
   </article>
 
@@ -417,20 +418,93 @@
   <form method="dialog" class="close"><button aria-label="Close">×</button></form>
   <header>
     <h2 id="resume-h">Alisha Karma</h2>
-    <p>Full-stack &amp; AI engineer · codealisha99@gmail.com · github.com/codealisha99 · linkedin.com/in/alisha-karma-4b94b1298</p>
+    <p><a href="tel:+919425262676">+91 94252 62676</a> · <a href="mailto:codealisha99@gmail.com">codealisha99@gmail.com</a> · <a href="https://linkedin.com/in/alisha-karma" target="_blank" rel="noopener">linkedin.com/in/alisha-karma</a> · <a href="https://github.com/alishakarma" target="_blank" rel="noopener">github.com/alishakarma</a> · <a href="https://alisha-portfolio-mu.vercel.app" target="_blank" rel="noopener">alisha-portfolio-mu.vercel.app</a></p>
   </header>
-  <h3>Open source</h3>
-  <div class="job"><p><b>Maintainer</b>, AI Inference Layer <span>2026</span></p><ul><li>Maintain an open-source model registry and inference API implemented in Python, TypeScript, Go and Rust behind one HTTP contract.</li></ul></div>
-  <div class="job"><p><b>Gossipsub 1.4</b>, C4GT · DMP 2026 <span>2026</span></p><ul><li>RFC-style specification and Python prototype for large-message propagation in libp2p gossip meshes.</li></ul></div>
-  <h3>Selected projects</h3>
-  <div class="job"><p><b>OrbitLedger</b> — crypto paper-trading platform <span>TypeScript · Bun · Postgres · Redis</span></p><ul><li>Simulated perpetuals with virtual collateral and execution quotes from live Binance trades.</li></ul></div>
-  <div class="job"><p><b>Zentro</b> — peer-to-peer video calls <span>Next.js · WebRTC · WebSockets</span></p><ul><li>Browser-to-browser calls with a stateless signaling server and optional Whisper transcripts.</li></ul></div>
-  <div class="job"><p><b>Sherlock</b> — multi-agent codebase understanding <span>Python</span></p><ul><li>Local pipeline of agents that produces a structured mental model of an unfamiliar repo.</li></ul></div>
-  <div class="job"><p><b>AgentRuntime</b> — sandboxed agent tool calls <span>Python</span></p><ul><li>Typed, granted, sandboxed tools with PII, injection and policy checks on every hop.</li></ul></div>
-  <div class="job"><p><b>TalkSense</b> — learn it, then say it out loud <span>TypeScript</span></p><ul><li>Timed study briefs, voice transcription and rubric-based grading.</li></ul></div>
-  <h3>Skills</h3>
-  <p>TypeScript · JavaScript · Python · Java · React · Next.js · Tailwind · Node.js · Express · FastAPI · Postgres · Redis · MongoDB · Docker · Git · machine learning · RAG · agents</p>
-  <p class="actions"><button type="button" data-print>print / save as PDF</button></p>
+  <h3>Professional summary</h3>
+  <ul class="summary-list">
+    <li>Full-stack software engineer with nearly two years of internship experience in Java, Spring Boot, Node.js and React.</li>
+    <li>Built a trading engine with 3.91 ms P95 latency and a real-time platform for 1,000+ concurrent connections.</li>
+    <li>Builds LLM-powered applications, including a RAG code-search engine with 0.91 Recall@5.</li>
+  </ul>
+  <h3>Technical skills</h3>
+  <div class="skills-list">
+    <p><b>Languages:</b> Java, TypeScript, JavaScript, Python, SQL, C, Go, HTML5, CSS3</p>
+    <p><b>Backend:</b> Spring Boot, Hibernate, JDBC, Node.js, Express.js, NestJS, Django, FastAPI, REST APIs, GraphQL</p>
+    <p><b>Frontend:</b> React.js, Next.js, Tailwind CSS, Material UI, Zustand, TanStack Query, Zod</p>
+    <p><b>Databases:</b> PostgreSQL, MySQL, MongoDB, SQLite, Redis, Prisma, Drizzle ORM</p>
+    <p><b>AI and LLM:</b> RAG, LLM integration, prompt engineering, multi-agent systems, LangChain, LangGraph, LangSmith, MCP</p>
+    <p><b>Cloud and DevOps:</b> AWS (EC2, S3, Lambda), Docker, CI/CD, GitHub Actions, Cloudflare Workers, Vercel, Git</p>
+    <p><b>Testing and Tools:</b> Playwright, Maven, SonarQube, Sentry, PostHog, Vite, Webpack</p>
+  </div>
+  <h3>Work experience</h3>
+  <div class="job">
+    <p><b>AI Java Application Engineer Intern</b> | Kodnest | Bengaluru, India <span>Jan 2025 – Present</span></p>
+    <ul>
+      <li>Delivered 9+ Java applications and 10+ type-safe REST APIs across 5+ backend services using Spring Boot, Hibernate, JDBC and Django, including in-house Product APIs and payment workflows with gateway integration.</li>
+      <li>Built responsive React.js applications with reusable components, state management and dynamic forms, and developed LLM-driven automation workflows using prompt engineering, task decomposition and output evaluation.</li>
+      <li>Contributed to CI/CD pipelines and Docker deployments on Cloudflare and Hetzner, improving deployment reliability.</li>
+    </ul>
+  </div>
+  <h3>Projects</h3>
+  <div class="job">
+    <p><b>PaperShip: Cryptocurrency Paper-Trading Platform</b> <span><a href="https://github.com/codealisha99/papership" target="_blank" rel="noopener">github.com/codealisha99/papership</a> | <a href="https://papership.today" target="_blank" rel="noopener">papership.today</a></span></p>
+    <p class="tech-stack"><i>Tech stack:</i> Next.js, TypeScript, Node.js, Express, PostgreSQL, TimescaleDB, Prisma, Redis, WebSockets, OAuth 2.0</p>
+    <ul>
+      <li>Built a concurrency-safe, idempotent order engine using PostgreSQL transactions and advisory locks, preventing double-spending and resolving 10 simultaneous duplicate requests into one execution.</li>
+      <li>Achieved 3.40 ms P50 and 3.91 ms P95 order latency at 283 transactions per second using BigInt financial arithmetic.</li>
+      <li>Built a market-data pipeline with Redis Pub/Sub and WebSockets, recovering 100 candlesticks in 646 ms via REST fallback.</li>
+    </ul>
+  </div>
+  <div class="job">
+    <p><b>Sherlock: Local-First Code Intelligence Engine</b> <span><a href="https://github.com/codealisha99/sherlock" target="_blank" rel="noopener">github.com/codealisha99/sherlock</a></span></p>
+    <p class="tech-stack"><i>Tech stack:</i> Python, Pydantic, SQLite FTS5, sqlite-vec, Sentence Transformers, Ollama, Groq, LangSmith</p>
+    <ul>
+      <li>Built a hybrid code retrieval engine combining Python AST indexing, BM25 full-text search and 384-dimension vector embeddings with Reciprocal Rank Fusion, achieving 0.91 Recall@5 on a 35-query benchmark.</li>
+      <li>Implemented a grounded Retrieval-Augmented Generation (RAG) pipeline with citation validation and automatic abstention, plus a six-agent architecture-analysis pipeline with Ollama and Groq routing and LangSmith tracing.</li>
+      <li>Reduced time-to-first-token by 96% to 91.89 ms P50 through asynchronous Server-Sent Events (SSE) streaming.</li>
+    </ul>
+  </div>
+  <div class="job">
+    <p><b>Chess and Whatever: Real-Time Multiplayer Chess</b> <span><a href="https://github.com/codealisha99/chessandwhatever" target="_blank" rel="noopener">github.com/codealisha99/chessandwhatever</a> | <a href="https://gambit-mocha.vercel.app" target="_blank" rel="noopener">gambit-mocha.vercel.app</a></span></p>
+    <p class="tech-stack"><i>Tech stack:</i> React, Node.js, TypeScript, WebSockets, Redis, OAuth 2.0, Cloudflare</p>
+    <ul>
+      <li>Architected a real-time multiplayer platform using WebSockets and server-authoritative game state, supporting 1,000+ concurrent connections and 500+ active games, secured with Google OAuth 2.0 and API rate limiting.</li>
+      <li>Used Redis for sessions, caching and cross-instance Pub/Sub, achieving a 90% cache hit ratio and under 10 ms P95 latency.</li>
+      <li>Load-tested at 1,000 messages per second with 100 ms P95 latency, achieving 99.9% recovery with zero lost moves.</li>
+    </ul>
+  </div>
+  <div class="job">
+    <p><b>Talksense: Multimodal AI Assessment Platform</b> <span><a href="https://github.com/codealisha99/talksense" target="_blank" rel="noopener">github.com/codealisha99/talksense</a></span></p>
+    <p class="tech-stack"><i>Tech stack:</i> Next.js, TypeScript, Hono, Bun, Turso (libSQL), Drizzle ORM, Groq, Whisper ASR, Cloudflare</p>
+    <ul>
+      <li>Engineered an AI assessment platform integrating Whisper ASR, LLM-based knowledge evaluation and custom TypeScript DSP/NLP pipelines for automated speech and technical assessment.</li>
+      <li>Built a fault-tolerant processing architecture with asynchronous jobs, retries and idempotency.</li>
+      <li>Developed an adaptive AI oral exam system generating context-aware follow-up questions to assess understanding.</li>
+    </ul>
+  </div>
+  <div class="job">
+    <p><b>Company Brain: Enterprise Knowledge Intelligence Platform</b> <span><a href="https://github.com/codealisha99/kiro" target="_blank" rel="noopener">github.com/codealisha99/kiro</a> | <a href="https://kiro-orpin-iota.vercel.app" target="_blank" rel="noopener">kiro-orpin-iota.vercel.app</a></span></p>
+    <p class="tech-stack"><i>Tech stack:</i> Python, Java, Spring Boot, PostgreSQL, Qdrant, Neo4j, RAG, Agent Orchestration</p>
+    <ul>
+      <li>Designed a knowledge platform unifying GitHub, Slack, documentation and project management data.</li>
+      <li>Architected hybrid retrieval combining semantic and keyword search over organizational knowledge.</li>
+      <li>Designed persistent organizational memory with source provenance, freshness tracking and permission-aware retrieval.</li>
+    </ul>
+  </div>
+  <h3>Education</h3>
+  <div class="job">
+    <p><b>Bachelor of Technology (B.Tech), Electronics and Communication Engineering</b> <span>Nov 2022 – May 2026</span></p>
+    <p>Maharaja Surajmal Institute of Technology | New Delhi, India | Minor: Data Analytics and Machine Learning</p>
+  </div>
+  <h3>Achievements and certifications</h3>
+  <ul class="summary-list">
+    <li><b>Winner, HackQuest EDU Chain Hackathon 2025 (Mar 2025):</b> won among 500+ participants and 120+ teams as tech lead of YieldForest, a Web3 education platform built on smart contracts, yield farming and a governance token.</li>
+    <li><b>Certification:</b> The Complete Full-Stack Web Development Bootcamp, Udemy</li>
+  </ul>
+  <p class="actions">
+    <button type="button" data-print>print / save as PDF</button>
+    <a href="assets/Alisha_Karma_Resume.pdf" download="Alisha_Karma_Resume.pdf">download PDF</a>
+  </p>
 </dialog>
 
 <dialog id="post-1" class="sheet post" aria-labelledby="post-1-h">
