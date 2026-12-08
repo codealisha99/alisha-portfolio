@@ -12,10 +12,20 @@ const coder = () => root.dataset.mode === "coder";
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const INTERACTIVE = "a, button, input, textarea, label, select, canvas, iframe, dialog";
 
-/* ---------- view (pan + zoom) ---------- */
+/* ---------- view (infinite pan + zoom) ---------- */
 const view = { x: 0, y: 0, s: 1 };
-const apply = () => { board.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`; };
-const clampS = (s) => Math.min(1.6, Math.max(0.28, s));
+const apply = () => {
+  board.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`;
+  vp.style.backgroundSize = `${50 * view.s}px ${84 * view.s}px`;
+  vp.style.backgroundPosition = `${view.x}px ${view.y}px`;
+};
+const clampS = (s) => Math.min(2.5, Math.max(0.15, s));
+const setGlide = (on) => {
+  board.classList.toggle("glide", on);
+  vp.classList.toggle("glide", on);
+};
+const stopGlide = () => setGlide(false);
+const defaultScale = () => (!desk.matches ? 0.58 : innerWidth < 1200 ? 0.75 : 0.9);
 
 function zoomAt(factor, cx = innerWidth / 2, cy = innerHeight / 2) {
   const s = clampS(view.s * factor), k = s / view.s;
@@ -25,24 +35,45 @@ function zoomAt(factor, cx = innerWidth / 2, cy = innerHeight / 2) {
   apply();
 }
 function centerOn(el, glide = true, s = view.s) {
-  // measure in board space from the rendered rects, so it works for any descendant and mid-glide
-  const r = el.getBoundingClientRect(), br = board.getBoundingClientRect(), k = br.width / board.offsetWidth;
+  const r = el.getBoundingClientRect(), br = board.getBoundingClientRect();
+  const k = new DOMMatrix(getComputedStyle(board).transform).a || view.s;
   const cx = (r.left + r.width / 2 - br.left) / k, cy = (r.top + r.height / 2 - br.top) / k;
+  const topPad = $(".topbar")?.getBoundingClientRect().bottom ?? 60;
   view.s = s;
   view.x = innerWidth / 2 - cx * s;
-  view.y = (innerHeight + 60) / 2 - cy * s;
-  board.classList.toggle("glide", glide);
+  view.y = (innerHeight + topPad) / 2 - cy * s;
+  setGlide(glide);
   apply();
+}
+function contentBounds() {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  $$(".board > .item, .board > .scrawl, .board > .ruler").forEach((el) => {
+    const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+    if (!w && !h) return;
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x + w);
+    maxY = Math.max(maxY, y + h);
+  });
+  return Number.isFinite(minX)
+    ? { x: minX, y: minY, w: maxX - minX, h: maxY - minY }
+    : { x: 0, y: 0, w: 3300, h: 2400 };
 }
 function fit() {
-  const s = clampS(Math.min(innerWidth / board.offsetWidth, (innerHeight - 80) / board.offsetHeight) * 0.96);
+  const b = contentBounds();
+  const topPad = ($(".topbar")?.getBoundingClientRect().bottom ?? 64) + 16;
+  const availW = Math.max(120, innerWidth - 32);
+  const availH = Math.max(120, innerHeight - topPad - 20);
+  const s = clampS(Math.min(availW / b.w, availH / b.h) * 0.96);
   view.s = s;
-  view.x = (innerWidth - board.offsetWidth * s) / 2;
-  view.y = 70 + (innerHeight - 70 - board.offsetHeight * s) / 2;
-  board.classList.add("glide");
+  view.x = innerWidth / 2 - (b.x + b.w / 2) * s;
+  view.y = topPad + availH / 2 - (b.y + b.h / 2) * s;
+  setGlide(true);
   apply();
 }
-const stopGlide = () => board.classList.remove("glide");
+function resetView() {
+  centerOn($("#intro"), true, defaultScale());
+}
 
 /* ---------- positions (dragged items remember where you left them) ---------- */
 const POS = "desk:pos";
@@ -56,21 +87,67 @@ function place(el) {
   if (isPos(p)) { el.style.setProperty("--x", p.x + "px"); el.style.setProperty("--y", p.y + "px"); }
 }
 
-/* ---------- pointer: pan the mat or drag an item ---------- */
-let drag = null;
+/* ---------- pointer: pan the canvas, pinch-to-zoom, or drag an item ---------- */
+let drag = null, pinch = null, spaceDown = false;
+const pointers = new Map();
+
+const startPan = (cx, cy) => {
+  drag = { sx: cx, sy: cy, ox: view.x, oy: view.y };
+  vp.classList.add("panning");
+};
+
 vp.addEventListener("pointerdown", (e) => {
-  if (!desk.matches || e.button !== 0) return;
-  if (e.target.closest(INTERACTIVE)) return;
+  if (coder() || e.target.closest("dialog")) return;
+  const isMiddle = e.button === 1;
+  const isSpacePan = spaceDown && e.button === 0;
+  if (!isMiddle && !isSpacePan && e.button !== 0) return;
+  if (!isMiddle && !isSpacePan && e.target.closest(INTERACTIVE)) return;
+
+  if (isMiddle) e.preventDefault();
   stopGlide();
-  const item = e.target.closest(".item");
-  drag = item
-    ? { item, sx: e.clientX, sy: e.clientY, ox: parseFloat(getComputedStyle(item).getPropertyValue("--x")), oy: parseFloat(getComputedStyle(item).getPropertyValue("--y")) }
-    : { sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y };
-  if (item) { item.classList.add("dragging"); item.style.zIndex = ++z; }
-  else vp.classList.add("panning");
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   vp.setPointerCapture(e.pointerId);
+
+  if (pointers.size === 2) {
+    if (drag?.item) drag.item.classList.remove("dragging");
+    drag = null;
+    vp.classList.add("panning");
+    const [a, b] = [...pointers.values()];
+    pinch = {
+      dist: Math.hypot(b.x - a.x, b.y - a.y) || 1,
+      midX: (a.x + b.x) / 2,
+      midY: (a.y + b.y) / 2,
+      startS: view.s,
+      startX: view.x,
+      startY: view.y,
+    };
+    return;
+  }
+
+  const item = (isMiddle || isSpacePan) ? null : e.target.closest(".item");
+  if (item) {
+    drag = { item, sx: e.clientX, sy: e.clientY, ox: parseFloat(getComputedStyle(item).getPropertyValue("--x")), oy: parseFloat(getComputedStyle(item).getPropertyValue("--y")) };
+    item.classList.add("dragging");
+    item.style.zIndex = ++z;
+  } else {
+    startPan(e.clientX, e.clientY);
+  }
 });
+
 vp.addEventListener("pointermove", (e) => {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pointers.size >= 2) {
+    const [a, b] = [...pointers.values()];
+    const dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2;
+    const s = clampS(pinch.startS * (dist / pinch.dist));
+    const k = s / pinch.startS;
+    view.s = s;
+    view.x = midX - (pinch.midX - pinch.startX) * k;
+    view.y = midY - (pinch.midY - pinch.startY) * k;
+    apply();
+    return;
+  }
   if (!drag) return;
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   if (drag.item) {
@@ -80,8 +157,11 @@ vp.addEventListener("pointermove", (e) => {
     view.x = drag.ox + dx; view.y = drag.oy + dy; apply();
   }
 });
-function endDrag() {
-  if (!drag) return;
+
+function endDrag(e) {
+  if (e?.pointerId != null) pointers.delete(e.pointerId);
+  if (pinch && pointers.size < 2) pinch = null;
+  if (!drag) { if (!pointers.size) vp.classList.remove("panning"); return; }
   const { item } = drag;
   if (item?.id) {
     item.classList.remove("dragging");
@@ -89,14 +169,17 @@ function endDrag() {
     positions = { ...positions, [item.id]: { x: parseFloat(cs.getPropertyValue("--x")), y: parseFloat(cs.getPropertyValue("--y")) } };
     store.set(POS, positions);
   }
-  vp.classList.remove("panning");
+  if (!pointers.size) vp.classList.remove("panning");
   drag = null;
 }
 vp.addEventListener("pointerup", endDrag);
 vp.addEventListener("pointercancel", endDrag);
+vp.addEventListener("auxclick", (e) => { if (e.button === 1) e.preventDefault(); });
 
 vp.addEventListener("wheel", (e) => {
-  if (!desk.matches) return;
+  if (coder() || e.target.closest("dialog")) return;
+  const scroller = e.target.closest(".contrib");
+  if (scroller && scroller.scrollWidth > scroller.clientWidth && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   e.preventDefault();
   stopGlide();
   if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
@@ -104,16 +187,26 @@ vp.addEventListener("wheel", (e) => {
 }, { passive: false });
 
 addEventListener("keydown", (e) => {
-  if (!desk.matches || coder() || e.target.closest("input, textarea, dialog")) return;
+  if (coder() || e.target.closest("input, textarea, dialog")) return;
+  if (e.code === "Space" && !e.target.closest("button, a, select")) {
+    e.preventDefault();
+    spaceDown = true;
+    vp.classList.add("space-pan");
+    return;
+  }
   const step = 120, moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
-  if (moves[e.key]) { e.preventDefault(); board.classList.add("glide"); view.x += moves[e.key][0]; view.y += moves[e.key][1]; apply(); }
-  if (e.key === "+" || e.key === "=") zoomAt(1.2);
-  if (e.key === "-") zoomAt(1 / 1.2);
+  if (moves[e.key]) { e.preventDefault(); setGlide(true); view.x += moves[e.key][0]; view.y += moves[e.key][1]; apply(); }
+  if (e.key === "+" || e.key === "=") { setGlide(true); zoomAt(1.2); }
+  if (e.key === "-") { setGlide(true); zoomAt(1 / 1.2); }
 });
+addEventListener("keyup", (e) => {
+  if (e.code === "Space") { spaceDown = false; vp.classList.remove("space-pan"); }
+});
+addEventListener("blur", () => { spaceDown = false; vp.classList.remove("space-pan"); });
 
 // keyboard users tabbing onto something off-screen get carried to it
 board.addEventListener("focusin", (e) => {
-  if (!desk.matches) return;
+  if (coder()) return;
   const item = e.target.closest(".item, .ruler");
   if (!item) return;
   vp.scrollLeft = vp.scrollTop = 0; // the browser may already have scrolled the clipped viewport to reveal focus; undo it before measuring
@@ -127,19 +220,19 @@ vp.addEventListener("scroll", () => { vp.scrollLeft = vp.scrollTop = 0; }); // f
 /* ---------- top bar ---------- */
 $$(".tabs a, .ruler a, .logo, [data-jump]").forEach((a) => a.addEventListener("click", (e) => {
   if (coder()) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); return; }
-  if (!desk.matches) return; // mobile: normal anchor scroll
   const el = document.getElementById(a.getAttribute("href").slice(1));
   if (!el) return;
   e.preventDefault();
-  centerOn(el, true, Math.max(view.s, 0.8));
+  centerOn(el, true, Math.max(view.s, defaultScale()));
   $$(".tabs a").forEach((t) => t.classList.toggle("on", t === a));
 }));
 $$("[data-zoom]").forEach((b) => b.addEventListener("click", () => {
   const d = +b.dataset.zoom;
   if (!d) return fit();
-  board.classList.add("glide");
+  setGlide(true);
   zoomAt(d > 0 ? 1.25 : 0.8);
 }));
+$("[data-reset-view]")?.addEventListener("click", resetView);
 $("[data-tidy]").addEventListener("click", () => {
   positions = {};
   store.set(POS, positions);
@@ -412,13 +505,12 @@ $$(".item[id]").forEach((el) => {
 notes.forEach(renderNote);
 function start() {
   if (coder()) return;
-  if (!desk.matches) { board.style.transform = ""; return; }
   const target = location.hash && document.getElementById(location.hash.slice(1));
-  centerOn(target || $("#intro"), false, innerWidth < 1200 ? 0.75 : 0.9);
+  centerOn(target || $("#intro"), false, defaultScale());
 }
 // first load: things settle onto the pegboard in a ripple outward from the intro (≤ ~1.1s, never blocks input)
 function settle() {
-  if (coder() || !desk.matches || reduceMotion.matches) return;
+  if (coder() || reduceMotion.matches) return;
   const o = $("#intro"), ox = o.offsetLeft + o.offsetWidth / 2, oy = o.offsetTop + o.offsetHeight / 2;
   $$(".board > .item").forEach((el) => {
     const d = Math.hypot(el.offsetLeft + el.offsetWidth / 2 - ox, el.offsetTop + el.offsetHeight / 2 - oy);
