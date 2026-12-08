@@ -3,22 +3,22 @@
     "file": "demo.mp4",
     "type": "video/mp4",
     "captions": "captions.vtt",
-    "poster": "shot-1.jpg",
+    "poster": "screen-multiplayer-v2.jpg",
     "caption": "Full walkthrough of Chess and Whatever (chessandwhatever.xyz): live multiplayer, Elo matchmaking, guest and OAuth sign-in, Stockfish practice, and analysis."
   },
   "shots": [
     {
-      "file": "shot-1.jpg",
-      "alt": "A practice game against Stockfish at about 1100 strength, four moves in, with the move list and hint controls"
+      "file": "screen-multiplayer-v2.jpg",
+      "alt": "Live 5+0 Blitz multiplayer match between two guests showing server-authoritative clocks (5:00 and 4:50), turn indicator, move list (1. e4 e5 2. Nf3), and Moves/Chat tabs"
     },
     {
-      "file": "shot-2.jpg",
-      "alt": "The analysis board after 1.e4 e5 2.Nf3 Nc6, with the eval bar at +0.4 and a best-move arrow"
+      "file": "screen-computer-v2.jpg",
+      "alt": "Practice game against Stockfish 19 (Level 3: Knight) after 1. e4 c5 2. Nf3 e6, with move history navigation, Takeback, Hint, and Resign controls"
     },
     {
-      "file": "shot-3.jpg",
-      "alt": "The Gambit lobby: a grid of time controls from 1+0 bullet to 30+20 classical"
+      "file": "screen-lobby-v2.jpg",
+      "alt": "Chess and Whatever Choose Your Game lobby showing Play Online, Play with Computer (Stockfish 19), live online player count, and Bullet/Blitz/Rapid time-control grid"
     }
   ],
-  "note": "Recorded in offline practice mode. Online games need two players and a sign-in."
+  "note": "Recorded on the live site (chessandwhatever.xyz)."
 }
