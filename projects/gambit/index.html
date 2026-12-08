@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gambit — Alisha Karma</title>
-  <meta name="description" content="Multiplayer chess with clocks the server keeps honest, plus offline play against Stockfish.">
+  <title>Chess and Whatever — Alisha Karma</title>
+  <meta name="description" content="Real-time multiplayer chess on Cloudflare Workers, Containers, Redis 7, and Neon PostgreSQL — with durable move recovery and offline Stockfish 19.">
   <link rel="icon" href="../../assets/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,8 +30,8 @@
   <span class="pin" aria-hidden="true"></span>
   <p class="label-maker pp-tag">~/projects/gambit</p>
   <div class="pp-head">
-    <h1 id="pp-title">Gambit</h1>
-    <p class="pp-tagline">Multiplayer chess with clocks the server keeps honest, plus offline play against Stockfish.</p>
+    <h1 id="pp-title">Chess and Whatever</h1>
+    <p class="pp-tagline">Real-time multiplayer chess on Cloudflare Workers, Containers, Redis 7, and Neon PostgreSQL — with durable move recovery and offline Stockfish 19.</p>
     <div class="pp-actions">
       <a class="btn primary" href="https://gambit-mocha.vercel.app" target="_blank" rel="noopener">Open the live site <span aria-hidden="true">↗</span></a>
       <a class="btn" href="https://github.com/codealisha99/chessandwhatever" target="_blank" rel="noopener">View the code <span aria-hidden="true">↗</span></a>
@@ -52,12 +52,12 @@
 
   <div class="pp-body">
     <div>
-      <section class="pp-prose" aria-labelledby="pp-what"><h2 id="pp-what">What it is</h2><p>Gambit is chess for two people with a link. Start a game, send the private invite, and play on clocks that the server owns, so nobody&#39;s browser can fudge the time.</p><p>Games can be watched by spectators, rematched and chatted in. When you&#39;re alone, play offline against Stockfish 19 or open the analysis board.</p></section>
-      <section aria-labelledby="pp-how"><h2 id="pp-how">How it works</h2><ol class="pp-steps"><li><span><b>Invite</b>: a private link drops your opponent straight into the game.</span></li><li><span><b>Play</b>: every move is validated on the server with chess.js, and the server-authoritative clocks are pushed over WebSockets.</span></li><li><span><b>Watch</b>: spectators follow live; rematches and chat keep the same room.</span></li><li><span><b>Practice</b>: Stockfish 19 runs in the browser for offline games and analysis.</span></li></ol></section>
+      <section class="pp-prose" aria-labelledby="pp-what"><h2 id="pp-what">What it is</h2><p>Chess and Whatever (internally Gambit) is a real-time multiplayer chess platform supporting rated Elo matchmaking, private invite rooms, live spectating, in-game chat, guest and registered/Google OAuth accounts, plus offline Stockfish 19 play and an analysis board.</p><p>Every move and clock tick is server-authoritative over WebSockets. Moves are validated with chess.js, deduplicated via clientMoveId, and durably persisted to Neon PostgreSQL active_games so interrupted games survive container restarts and Redis wipes (697.9 ms recovery, 0 lost accepted moves in staging SIGKILL + Redis wipe tests).</p><p>Load-tested with 0 connection errors up to 1,200 WebSocket connections / 600 concurrent games: unconstrained staging measured 76.39 ms p95 burst delivery at 1,000 conns (70.67 ms p95 at 1,200 conns) before per-move DB commits, and 142.97 ms p95 at 1,000 conns (169.83 ms p95, 15,538.4 msg/s at 1,200 conns) with synchronous PostgreSQL move persistence enabled. Under 0.25 vCPU container limits, CPU saturation pushes 50-conn p95 to 1,613.91 ms, whereas 1 vCPU / 2 GiB drops 50-conn p95 to 59.37 ms and 100-conn p95 to 42.98 ms.</p></section>
+      <section aria-labelledby="pp-how"><h2 id="pp-how">How it works</h2><ol class="pp-steps"><li><span><b>Edge &amp; Auth</b>: React 19 + Vite frontend routes API/WS traffic through a Cloudflare Worker and Durable Object to a Node.js 24 container; guests and registered users authenticate via single-use 256-bit Redis GETDEL WS tickets (0.93 ms p50 live server upgrade).</span></li><li><span><b>Matchmaking &amp; Elo</b>: Redis 7 coordinates matchmaking queues, presence, and Elo-based pairing across Bullet, Blitz, Rapid, and Classical time controls.</span></li><li><span><b>Durable Gameplay</b>: Server-authoritative WebSocket gameplay validates moves with chess.js and commits active_games state synchronously to Neon PostgreSQL with rollback-safe staging and automatic reconnection resync.</span></li><li><span><b>Offline &amp; Analysis</b>: Stockfish 19 runs in-browser via WebAssembly for offline computer games and post-game analysis.</span></li></ol></section>
     </div>
     <aside class="pp-aside">
-      <section aria-labelledby="pp-stack"><h2 id="pp-stack">Built with</h2><ul class="pp-stack"><li>TypeScript</li><li>React 19</li><li>Vite</li><li>Tailwind v4</li><li>Node</li><li>WebSockets</li><li>chess.js</li><li>Neon Postgres</li><li>Redis</li></ul></section>
-      <section class="pp-run" aria-labelledby="pp-run"><h2 id="pp-run">Run it yourself</h2><pre tabindex="0" aria-label="Commands to run Gambit"><code>npm run setup
+      <section aria-labelledby="pp-stack"><h2 id="pp-stack">Built with</h2><ul class="pp-stack"><li>TypeScript</li><li>React 19</li><li>Vite</li><li>Tailwind CSS</li><li>Cloudflare Workers</li><li>Cloudflare Containers</li><li>Node.js 24</li><li>WebSockets</li><li>Redis 7</li><li>Neon PostgreSQL</li><li>chess.js</li><li>Stockfish 19</li></ul></section>
+      <section class="pp-run" aria-labelledby="pp-run"><h2 id="pp-run">Run it yourself</h2><pre tabindex="0" aria-label="Commands to run Chess and Whatever"><code>npm run setup
 npm run dev</code></pre>
         <p class="pp-note">From the project README. Recorded in offline practice mode. Online games need two players and a sign-in.</p></section>
     </aside>
