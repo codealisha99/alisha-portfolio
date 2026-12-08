@@ -16,7 +16,8 @@ const tape = $(".pp-tape");
 if (tape) {
   const video = $("video", tape), play = $(".play", tape);
   play.addEventListener("click", () => {
-    if (!video.canPlayType('video/webm; codecs="vp9"')) {
+    const sourceType = $("source", video)?.getAttribute("type");
+    if (sourceType && !video.canPlayType(sourceType)) {
       $(".fallback", tape).hidden = false;
       play.remove();
       return;

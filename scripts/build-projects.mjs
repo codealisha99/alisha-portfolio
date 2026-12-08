@@ -215,7 +215,7 @@ function media(p) {
   const m = JSON.parse(readFileSync(f, "utf8"));
   if (!m.video?.file || !m.video?.caption) throw new Error(`${p.slug}: media.json needs video.file and video.caption`);
   if (!Array.isArray(m.shots) || m.shots.length < 2) throw new Error(`${p.slug}: media.json needs at least 2 shots`);
-  for (const file of [m.video.file, m.video.poster, ...m.shots.map((s) => s.file)].filter(Boolean)) {
+  for (const file of [m.video.file, m.video.poster, m.video.captions, ...m.shots.map((s) => s.file)].filter(Boolean)) {
     if (!existsSync(join(dir, file))) throw new Error(`${p.slug}: missing media file ${file}`);
   }
   for (const s of m.shots) if (!s.alt || s.alt.length < 15) throw new Error(`${p.slug}: ${s.file} needs real alt text`);
@@ -259,6 +259,11 @@ function page(p, i) {
   const fallback = p.live
     ? `Your browser can’t play this recording. <a href="${esc(p.live)}" target="_blank" rel="noopener">Try the live site ↗</a>`
     : `Your browser can’t play this recording. <a href="${GH}${esc(p.repo)}" target="_blank" rel="noopener">See the code on GitHub ↗</a>`;
+  const videoType = m.video.type || 'video/webm; codecs="vp9"';
+  const mutedAttr = m.video.captions ? "" : " muted";
+  const trackTag = m.video.captions
+    ? `\n        <track kind="captions" src="${a}${esc(m.video.captions)}" srclang="en" label="English" default>`
+    : "";
   return `${head(`${p.name} — Alisha Karma`, p.tagline, "../../")}
 <body class="pp">
 ${bar("../../")}
@@ -278,8 +283,8 @@ ${bar("../../")}
 
   <figure class="pp-tape" aria-label="Launch video">
     <div class="frame">
-      <video preload="none" playsinline muted poster="${a}${esc(m.video.poster || m.shots[0].file)}" aria-label="${esc(m.video.caption)}">
-        <source src="${a}${esc(m.video.file)}" type='video/webm; codecs="vp9"'>
+      <video preload="none" playsinline${mutedAttr} poster="${a}${esc(m.video.poster || m.shots[0].file)}" aria-label="${esc(m.video.caption)}">
+        <source src="${a}${esc(m.video.file)}" type='${m.video.type ? esc(m.video.type) : 'video/webm; codecs="vp9"'}'>${trackTag}
       </video>
       <button type="button" class="play" aria-label="Play the launch video: ${esc(m.video.caption)}"><span aria-hidden="true">▶</span></button>
     </div>

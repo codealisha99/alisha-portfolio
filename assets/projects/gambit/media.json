@@ -1,8 +1,10 @@
 {
   "video": {
-    "file": "demo.webm",
+    "file": "demo.mp4",
+    "type": "video/mp4",
+    "captions": "captions.vtt",
     "poster": "shot-1.jpg",
-    "caption": "A practice game against Stockfish on the live site: four opening moves, with the engine replying each time."
+    "caption": "Full walkthrough of Chess and Whatever (chessandwhatever.xyz): live multiplayer, Elo matchmaking, guest and OAuth sign-in, Stockfish practice, and analysis."
   },
   "shots": [
     {
