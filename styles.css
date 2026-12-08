@@ -256,30 +256,119 @@ a { color: inherit; }
 .notepad button[type=submit]:active { translate: 0 2px; box-shadow: 0 1px 0 var(--ink); }
 .notepad small { font-size: 11px; color: var(--ink-soft); }
 
-/* ---------- receipt ---------- */
-.receipt {
-  background: #fbfaf6; padding: 40px 26px 34px;
-  font: 13px/1.45 var(--f-type); text-transform: uppercase;
-  filter: drop-shadow(0 10px 12px rgba(0,0,0,.4));
-  --zz: 10px;
-  mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--zz) 51% repeat-x,
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--zz) / 2 - 1px) no-repeat;
+/* ---------- work schedule ticket (Bonita-style) ---------- */
+.work-schedule {
+  background: linear-gradient(155deg, #2d73b3 0%, #1d578e 100%);
+  padding: 18px 18px 20px;
+  box-shadow: var(--shadow);
+  border-radius: 4px;
 }
-.receipt header { text-align: center; }
-.r-title { font-weight: 700; font-size: 20px; letter-spacing: .14em; }
-.receipt hr { border: 0; border-top: 2px dashed var(--ink); margin: 14px 0; }
-.receipt .row { display: flex; justify-content: space-between; gap: 10px; }
-.receipt .lines li { margin-bottom: 12px; }
-.receipt .sub { color: var(--ink-soft); }
-.receipt .note { text-transform: none; padding-left: 8px; font-size: 12.5px; color: var(--ink-soft); }
-.receipt .total { font-weight: 700; font-size: 17px; margin-top: 6px; }
-.receipt .total span:last-child { background: var(--ink); color: var(--lime); padding: 0 6px; }
-.receipt .center { text-align: center; }
-.receipt .tiny { font-size: 11px; letter-spacing: .3em; }
+.schedule-ticket {
+  position: relative;
+  background: #f4efe4;
+  color: #161616;
+  padding: 16px 20px;
+  font: 12px/1.45 var(--f-type);
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.28));
+  --sc: 12px;
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, #0000 4px, #000 4.5px) top / var(--sc) 51% repeat-x,
+    radial-gradient(circle at 50% 100%, #0000 4px, #000 4.5px) bottom / var(--sc) 51% repeat-x;
+  mask:
+    radial-gradient(circle at 50% 0, #0000 4px, #000 4.5px) top / var(--sc) 51% repeat-x,
+    radial-gradient(circle at 50% 100%, #0000 4px, #000 4.5px) bottom / var(--sc) 51% repeat-x;
+}
+.perf-rule {
+  border-top: 2px dotted #6b675e;
+  margin: 0 -8px 12px;
+}
+.perf-rule:last-child { margin: 12px -8px 0; }
+.schedule-ticket header { text-align: center; }
+.s-title {
+  font-family: var(--f-body);
+  font-weight: 800;
+  font-size: 32px;
+  line-height: .94;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+}
+.s-sub {
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #2f2e2a;
+}
+.s-dots {
+  border: 0;
+  border-top: 2px dotted #35332f;
+  margin: 10px 0;
+}
+.s-cols {
+  display: grid;
+  grid-template-columns: 78px 1fr 96px;
+  gap: 8px;
+  align-items: start;
+  text-transform: uppercase;
+}
+.s-head {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: #4a4740;
+  margin-bottom: 6px;
+}
+.s-head span:last-child, .s-role .s-company { text-align: right; }
+.s-role {
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.s-role .s-date { color: #2f2e2a; font-weight: 600; }
+.s-sec-h {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.s-list {
+  list-style: none;
+  display: grid;
+  gap: 9px;
+}
+.s-list li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #1f1e1b;
+}
+.s-num { font-weight: 700; color: #161616; }
+.s-summary {
+  display: grid;
+  gap: 4px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+}
+.s-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.s-summary dt { font-weight: 600; }
+.s-summary dd { font-weight: 700; }
+.s-foot {
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
 .barcode {
-  height: 56px; margin: 14px 10px 4px;
-  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 7px, transparent 7px 8px, var(--ink) 8px 9px, transparent 9px 13px, var(--ink) 13px 14px, transparent 14px 16px);
+  height: 46px; margin: 10px 14px 4px;
+  background: repeating-linear-gradient(90deg, #161616 0 2px, transparent 2px 4px, #161616 4px 7px, transparent 7px 8px, #161616 8px 9px, transparent 9px 13px, #161616 13px 14px, transparent 14px 16px);
 }
 
 /* ---------- luggage tags ---------- */
