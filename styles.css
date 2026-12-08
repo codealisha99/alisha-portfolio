@@ -623,8 +623,26 @@ a { color: inherit; }
   outline: 3px dotted #fffaf0; outline-offset: -3px; border: 3px solid var(--lilac);
 }
 .postage small { font: 8px var(--f-type); letter-spacing: .1em; }
-.addr { font: 700 13px var(--f-type); border-bottom: 1.5px solid var(--ink); padding-bottom: 4px; overflow-wrap: anywhere; }
-.addr-line { border-bottom: 1.5px solid var(--ink); height: 14px; }
+.connect-btn {
+  align-self: center;
+  margin: auto 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 26px;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  background: var(--tomato);
+  color: #fff;
+  font: 700 15px/1 var(--f-type);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: background-color .15s, translate .12s, box-shadow .12s;
+}
+.connect-btn:hover { background: #e04624; translate: -1px -1px; box-shadow: 4px 4px 0 var(--ink); }
+.connect-btn:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--ink); }
 
 /* ---------- desk junk ---------- */
 .stain { position: absolute; left: var(--x); top: var(--y); width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
@@ -773,8 +791,8 @@ a { color: inherit; }
   .swatches label { padding: 8px; margin: -8px -4px; }
   :is(.repo, .c-card) > a { display: block; height: auto; padding: 14px 0; margin: -14px 0; } /* taller tap area, same layout */
   .c-links :is(a, button) { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
-  :is(.marker, .eraser, .tv-play, .sticky .del, .more-repos, .addr, .c-more, .ruler a, .live, .code) { position: relative; }
-  :is(.marker, .eraser, .tv-play, .sticky .del, .more-repos, .addr, .c-more, .ruler a, .live, .code)::after {
+  :is(.marker, .eraser, .tv-play, .sticky .del, .more-repos, .c-more, .ruler a, .live, .code) { position: relative; }
+  :is(.marker, .eraser, .tv-play, .sticky .del, .more-repos, .c-more, .ruler a, .live, .code)::after {
     content: ""; position: absolute; inset: -14px -4px;
   }
 }
