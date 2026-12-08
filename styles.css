@@ -390,13 +390,17 @@ a { color: inherit; }
 .library > .typed { text-align: center; margin-bottom: 12px; color: var(--ink-soft); }
 .library table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .library th { font: 700 11px var(--f-type); text-transform: uppercase; letter-spacing: .1em; text-align: left; border-bottom: 2px solid var(--ink); padding: 4px; }
-.library td { border-bottom: 1px solid #c9a95c; padding: 7px 4px; font-family: var(--f-type); }
+.library td { border-bottom: 1px solid #c9a95c; padding: 7px 4px; font-family: var(--f-type); vertical-align: middle; }
 .library td:first-child { font-family: var(--f-body); font-weight: 600; }
+.library td:last-child { white-space: nowrap; }
 .library td.hand { color: #245fd2; font-size: 15px; }
 .ink-stamp {
   display: inline-block; font: 700 11px var(--f-type); letter-spacing: .12em; color: #b33f25;
   border: 2px solid currentColor; padding: 1px 5px; rotate: -8deg; mix-blend-mode: multiply;
 }
+.ink-stamp.reading { color: #b33f25; rotate: -5deg; }
+.ink-stamp.practicing { color: #245fd2; rotate: 4deg; }
+.ink-stamp.watching { color: #175c43; rotate: -3deg; }
 .library .scrawl { color: #245fd2; font-size: 17px; margin-top: 12px; rotate: -2deg; }
 .pocket { position: absolute; left: 50%; top: -12px; translate: -50% 0; width: 70px; height: 12px; background: #d8b867; border-radius: 0 0 40px 40px; }
 
