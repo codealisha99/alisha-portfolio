@@ -481,21 +481,98 @@ $("#notepad").addEventListener("submit", (e) => {
   });
 })();
 
-/* ---------- dialogs & print ---------- */
-$$("[data-open]").forEach((b) => b.addEventListener("click", () => $("#" + b.dataset.open)?.showModal()));
+/* ---------- dialogs, PDF viewer, save PDF & print ---------- */
+const RESUME_PDF = "assets/Alisha_Karma_Resume.pdf";
+let pdfRendered = false;
+
+async function renderResumePdf() {
+  if (pdfRendered) return;
+  const host = $("#pdf-pages");
+  if (!host) return;
+  try {
+    const pdfjsLib = await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.8.69/pdf.min.mjs");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.8.69/pdf.worker.min.mjs";
+    const pdf = await pdfjsLib.getDocument(RESUME_PDF).promise;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const targetWidth = Math.max(320, Math.min(host.clientWidth - 32 || 820, 960));
+    host.replaceChildren();
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const base = page.getViewport({ scale: 1 });
+      const scale = targetWidth / base.width;
+      const vpPage = page.getViewport({ scale: scale * dpr });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.floor(vpPage.width);
+      canvas.height = Math.floor(vpPage.height);
+      canvas.style.width = `${Math.floor(base.width * scale)}px`;
+      canvas.style.height = `${Math.floor(base.height * scale)}px`;
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport: vpPage }).promise;
+      host.append(canvas);
+    }
+    pdfRendered = true;
+  } catch (err) {
+    console.warn("PDF.js fallback to iframe", err);
+    const iframe = document.createElement("iframe");
+    iframe.className = "resume-pdf";
+    iframe.src = `${RESUME_PDF}#view=FitH`;
+    iframe.title = "Alisha Karma Résumé PDF";
+    host.replaceChildren(iframe);
+  }
+}
+
+$$("[data-open]").forEach((b) => b.addEventListener("click", () => {
+  const dlg = $("#" + b.dataset.open);
+  dlg?.showModal();
+  if (b.dataset.open === "resume") renderResumePdf();
+}));
 $$("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
+
+async function saveResumePdf(e) {
+  e.preventDefault();
+  try {
+    const res = await fetch(RESUME_PDF);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Alisha_Karma_Resume.pdf";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (err) {
+    console.error("Failed to download résumé PDF", err);
+    alert("Could not download Alisha_Karma_Resume.pdf. Please try again.");
+  }
+}
+$$("[data-save-pdf]").forEach((a) => a.addEventListener("click", saveResumePdf));
+
 function printResumePdf() {
+  const dlg = $("#resume");
   const frame = $("#resume iframe");
-  if (frame?.contentWindow) {
+  if (dlg?.open && frame?.contentWindow) {
     try {
       frame.contentWindow.focus();
       frame.contentWindow.print();
       return;
     } catch {
-      // Fallback if browser blocks printing an embedded PDF directly
+      // Fall through to temporary rendered iframe
     }
   }
-  window.open("assets/Alisha_Karma_Resume.pdf", "_blank", "noopener");
+  const tmp = document.createElement("iframe");
+  tmp.src = RESUME_PDF;
+  tmp.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;";
+  tmp.addEventListener("load", () => {
+    try {
+      tmp.contentWindow.focus();
+      tmp.contentWindow.print();
+    } catch {
+      window.open(RESUME_PDF, "_blank", "noopener");
+    }
+    setTimeout(() => tmp.remove(), 60000);
+  }, { once: true });
+  document.body.append(tmp);
 }
 $$("[data-print]").forEach((b) => b.addEventListener("click", printResumePdf));
 

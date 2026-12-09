@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Gloock&family=JetBrains+Mono:wght@400..800&family=Shantell+Sans:ital,wght,BNCE,INFM@0,300..800,-100..100,0..100;1,300..800,-100..100,0..100&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=6">
   <link rel="stylesheet" href="coder.css">
   <noscript><style>.viewport { overflow: auto; touch-action: auto; cursor: auto; }</style></noscript>
   <script>
@@ -161,7 +161,7 @@
     <div class="btns">
       <button type="button" data-open="resume">read it</button>
       <button type="button" data-print>print</button>
-      <a href="assets/Alisha_Karma_Resume.pdf" download="Alisha_Karma_Resume.pdf">save PDF</a>
+      <a href="assets/Alisha_Karma_Resume.pdf" download="Alisha_Karma_Resume.pdf" data-save-pdf>save PDF</a>
     </div>
   </article>
 
@@ -408,18 +408,19 @@
 </main>
 
 <!-- ============ DIALOGS ============ -->
-<dialog id="resume" class="sheet resume pdf-sheet" aria-labelledby="resume-h">
-  <form method="dialog" class="close"><button aria-label="Close">×</button></form>
-  <header>
-    <h2 id="resume-h">Alisha Karma</h2>
-    <p class="typed small">Alisha_Karma_Resume.pdf</p>
-  </header>
-  <iframe class="resume-pdf" src="assets/Alisha_Karma_Resume.pdf" title="Alisha Karma Résumé PDF"></iframe>
-  <p class="actions">
-    <button type="button" data-print>print</button>
-    <a href="assets/Alisha_Karma_Resume.pdf" download="Alisha_Karma_Resume.pdf">save PDF</a>
-    <a href="assets/Alisha_Karma_Resume.pdf" target="_blank" rel="noopener">open in tab ↗</a>
-  </p>
+<dialog id="resume" class="sheet resume pdf-sheet" aria-label="Alisha Karma Résumé PDF">
+  <div class="pdf-bar">
+    <span class="typed small">Alisha_Karma_Resume.pdf</span>
+    <div class="pdf-bar-actions">
+      <button type="button" data-print>print</button>
+      <a href="assets/Alisha_Karma_Resume.pdf" download="Alisha_Karma_Resume.pdf" data-save-pdf>save PDF</a>
+      <a href="assets/Alisha_Karma_Resume.pdf" target="_blank" rel="noopener">open ↗</a>
+      <form method="dialog"><button class="pdf-close" aria-label="Close">×</button></form>
+    </div>
+  </div>
+  <div class="pdf-pages" id="pdf-pages" aria-label="Alisha Karma Résumé pages">
+    <p class="typed small pdf-loading">Loading résumé…</p>
+  </div>
 </dialog>
 
 <dialog id="post-1" class="sheet post" aria-labelledby="post-1-h">
@@ -456,6 +457,6 @@
   <p>For C4GT’s DMP 2026 I worked on <a href="https://github.com/codealisha99/Gossipsub" target="_blank" rel="noopener">Gossipsub 1.4 large-message handling</a>: an RFC-style specification and a Python prototype of the libp2p pubsub extension.</p>
 </dialog>
 
-<script src="board.js?v=3"></script>
+<script src="board.js?v=5"></script>
 </body>
 </html>
