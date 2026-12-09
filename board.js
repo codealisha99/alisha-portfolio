@@ -15,6 +15,7 @@ const INTERACTIVE = "a, button, input, textarea, label, select, canvas, iframe, 
 /* ---------- view (infinite pan + zoom) ---------- */
 const view = { x: 0, y: 0, s: 1 };
 const apply = () => {
+  if (!desk.matches) return;
   board.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`;
   vp.style.backgroundSize = `${50 * view.s}px ${84 * view.s}px`;
   vp.style.backgroundPosition = `${view.x}px ${view.y}px`;
@@ -97,7 +98,7 @@ const startPan = (cx, cy) => {
 };
 
 vp.addEventListener("pointerdown", (e) => {
-  if (coder() || e.target.closest("dialog")) return;
+  if (!desk.matches || coder() || e.target.closest("dialog")) return;
   const isMiddle = e.button === 1;
   const isSpacePan = spaceDown && e.button === 0;
   if (!isMiddle && !isSpacePan && e.button !== 0) return;
@@ -177,7 +178,7 @@ vp.addEventListener("pointercancel", endDrag);
 vp.addEventListener("auxclick", (e) => { if (e.button === 1) e.preventDefault(); });
 
 vp.addEventListener("wheel", (e) => {
-  if (coder() || e.target.closest("dialog")) return;
+  if (!desk.matches || coder() || e.target.closest("dialog")) return;
   const scroller = e.target.closest(".contrib");
   if (scroller && scroller.scrollWidth > scroller.clientWidth && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   e.preventDefault();
@@ -187,7 +188,7 @@ vp.addEventListener("wheel", (e) => {
 }, { passive: false });
 
 addEventListener("keydown", (e) => {
-  if (coder() || e.target.closest("input, textarea, dialog")) return;
+  if (!desk.matches || coder() || e.target.closest("input, textarea, dialog")) return;
   if (e.code === "Space" && !e.target.closest("button, a, select")) {
     e.preventDefault();
     spaceDown = true;
@@ -206,7 +207,7 @@ addEventListener("blur", () => { spaceDown = false; vp.classList.remove("space-p
 
 // keyboard users tabbing onto something off-screen get carried to it
 board.addEventListener("focusin", (e) => {
-  if (coder()) return;
+  if (!desk.matches || coder()) return;
   const item = e.target.closest(".item, .ruler");
   if (!item) return;
   vp.scrollLeft = vp.scrollTop = 0; // the browser may already have scrolled the clipped viewport to reveal focus; undo it before measuring
@@ -220,6 +221,7 @@ vp.addEventListener("scroll", () => { vp.scrollLeft = vp.scrollTop = 0; }); // f
 /* ---------- top bar ---------- */
 $$(".tabs a, .ruler a, .logo, [data-jump]").forEach((a) => a.addEventListener("click", (e) => {
   if (coder()) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (!desk.matches) return;
   const el = document.getElementById(a.getAttribute("href").slice(1));
   if (!el) return;
   e.preventDefault();
@@ -505,12 +507,18 @@ $$(".item[id]").forEach((el) => {
 notes.forEach(renderNote);
 function start() {
   if (coder()) return;
+  if (!desk.matches) {
+    board.style.transform = "";
+    vp.style.backgroundSize = "";
+    vp.style.backgroundPosition = "";
+    return;
+  }
   const target = location.hash && document.getElementById(location.hash.slice(1));
   centerOn(target || $("#intro"), false, defaultScale());
 }
 // first load: things settle onto the pegboard in a ripple outward from the intro (≤ ~1.1s, never blocks input)
 function settle() {
-  if (coder() || reduceMotion.matches) return;
+  if (coder() || !desk.matches || reduceMotion.matches) return;
   const o = $("#intro"), ox = o.offsetLeft + o.offsetWidth / 2, oy = o.offsetTop + o.offsetHeight / 2;
   $$(".board > .item").forEach((el) => {
     const d = Math.hypot(el.offsetLeft + el.offsetWidth / 2 - ox, el.offsetTop + el.offsetHeight / 2 - oy);
